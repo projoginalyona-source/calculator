@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор: Штатный инженер vs DevOps аутсорс</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 24px 16px;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.12);
+            overflow: hidden;
+            padding: 28px 32px 36px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            background: linear-gradient(135deg, #1a4d6f, #2c7aa0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            color: #4a627a;
+            border-left: 4px solid #2c7da0;
+            padding-left: 16px;
+            margin: 0 0 28px 0;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 36px;
+            background: #fafdff;
+            padding: 20px 24px;
+            border-radius: 28px;
+            border: 1px solid #e3edf5;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-field label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #2c5282;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 24px;
+            border: 1px solid #e2edf5;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        select, input[type="number"] {
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 1px solid #cbdde9;
+            border-radius: 24px;
+            background: white;
+            transition: 0.2s;
+            font-weight: 500;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+
+        .hint {
+            font-size: 0.7rem;
+            color: #6b8aac;
+            margin-top: 4px;
+        }
+
+        .compare-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin: 28px 0 24px;
+        }
+
+        .compare-card {
+            flex: 1;
+            min-width: 320px;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e2ecf3;
+        }
+
+        .compare-card h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge-inhouse {
+            background: #e6f0ff;
+            color: #1a4972;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+
+        .badge-outsource {
+            background: #e3f5ec;
+            color: #1f6e43;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+
+        .price-main {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 16px 0;
+            color: #1e3a5f;
+        }
+
+        .price-main small {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #6183a5;
+        }
+
+        .cost-breakdown {
+            margin-top: 20px;
+            border-top: 1px solid #e9f0f5;
+            padding-top: 16px;
+            font-size: 0.85rem;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #ecf3f8;
+        }
+
+        .cost-row.total {
+            font-weight: 800;
+            border-top: 2px solid #cfdfea;
+            border-bottom: none;
+            margin-top: 8px;
+            padding-top: 12px;
+            font-size: 1rem;
+        }
+
+        .delta-block {
+            background: #f4f9fe;
+            border-radius: 24px;
+            padding: 16px 24px;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .delta-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .positive {
+            color: #1f8a4c;
+        }
+
+        .negative {
+            color: #c2412c;
+        }
+
+        .footnote {
+            margin-top: 28px;
+            font-size: 0.7rem;
+            color: #6c88a2;
+            background: #f8fbfe;
+            padding: 14px 20px;
+            border-radius: 24px;
+            text-align: center;
+        }
+
+        .warning-tag {
+            background: #fff3e0;
+            color: #b45f06;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .info-tag {
+            background: #e8f0fe;
+            color: #1a4972;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 780px) {
+            .calculator-card {
+                padding: 18px;
+            }
+            .price-main {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="calculator-card">
+        <h1>📊 In‑house vs DevOps аутсорс</h1>
+        <div class="sub">Сравнение полной стоимости штатного инженера и внешнего DevOps сопровождения</div>
+
+        <div class="params-grid">
+            <div class="input-field">
+                <label>🧑‍💻 1. Занятость штатного (FTE, %)</label>
+                <input type="number" id="ftePercent" value="100" step="10" min="20" max="100">
+                <div class="hint">% от полной занятости. При 24/7 всегда 2×100%</div>
+            </div>
+
+            <div class="input-field">
+                <label>🏅 2. Грейд инженера</label>
+                <select id="gradeSelect">
+                    <option value="junior">Junior+</option>
+                    <option value="middle" selected>Middle / Middle+</option>
+                    <option value="senior">Senior</option>
+                </select>
+            </div>
+
+            <div class="input-field">
+                <label>🖥️ 3. Размер инфраструктуры (ВМ)</label>
+                <input type="number" id="vmCount" value="15" step="5" min="1" max="200">
+                <div class="hint">Определяет тариф аутсорса</div>
+            </div>
+
+            <div class="input-field">
+                <label>⏲️ 4. Поддержка 24/7</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="support247"> Нужна круглосуточная поддержка</label>
+                </div>
+                <div class="hint">Штатный: +1 сотрудник (x2). Аутсорс: нельзя взять тариф "до 10 ВМ".</div>
+            </div>
+
+            <div class="input-field">
+                <label>👥 5. Статус сотрудника</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="employeeExists"> Сотрудник уже есть (без затрат на поиск и адаптацию)</label>
+                </div>
+            </div>
+
+            <div class="input-field">
+                <label>☸️ 6. Kubernetes (K8S)</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="hasK8s"> Есть Kubernetes</label>
+                </div>
+                <div class="hint"><strong style="color: #1f8a4c;">✓ K8S есть → ставка ВЫШЕ (DevOps)</strong><br><strong style="color: #c2412c;">✗ K8S нет → ставка НИЖЕ (сопровождение)</strong></div>
+            </div>
+        </div>
+
+        <div class="compare-section">
+            <div class="compare-card">
+                <h3>🏢 Штатный инженер <span class="badge-inhouse" id="gradeBadgeInhouse">Middle/Middle+</span></h3>
+                <div class="price-main" id="inhouseTotal">— ₽ <small>/ год</small></div>
+                <div class="cost-breakdown">
+                    <div class="cost-row"><span>📌 Подбор + адаптация</span><span id="inhouseRecruit">—</span></div>
+                    <div class="cost-row"><span>💰 Годовая зарплата (ФОТ)</span><span id="inhouseSalary">—</span></div>
+                    <div class="cost-row"><span>📈 Страховые взносы (30%)</span><span id="inhouseInsurance">—</span></div>
+                    <div class="cost-row"><span>💻 Оборудование и ПО</span><span id="inhouseEquipment">—</span></div>
+                    <div class="cost-row"><span>🏢 Аренда / коммуналка / связь</span><span id="inhouseRent">—</span></div>
+                    <div class="cost-row total"><span>⭐ ИТОГО за год</span><span id="inhouseTotalBottom">—</span></div>
+                </div>
+                <div id="inhouse247Note" class="warning-tag" style="display:none;">⚠️ Режим 24/7: учтено 2 сотрудника</div>
+                <div id="inhouseK8sNote" class="info-tag" style="display:none;"></div>
+            </div>
+
+            <div class="compare-card">
+                <h3>🚀 DevOps аутсорс <span class="badge-outsource">по тарифу</span></h3>
+                <div class="price-main" id="outsourceTotal">— ₽ <small>/ год</small></div>
+                <div class="cost-breakdown">
+                    <div class="cost-row"><span>📦 Тарифный пакет</span><span id="packageType">—</span></div>
+                    <div class="cost-row"><span>📆 Стоимость в месяц (без НДС)</span><span id="outsourceMonthly">—</span></div>
+                    <div class="cost-row total"><span>⭐ ИТОГО за год</span><span id="outsourceYearlyBottom">—</span></div>
+                </div>
+                <div id="outsource247Warning" class="warning-tag" style="display:none;">⚠️ При 24/7 минимальный тариф — от 10 ВМ</div>
+            </div>
+        </div>
+
+        <div class="delta-block">
+            <div style="font-weight: 600; margin-bottom: 8px;">📉 Разница (Штатный – Аутсорс)</div>
+            <div class="delta-value" id="deltaValue">0 ₽</div>
+            <div id="deltaComment" style="margin-top: 8px; font-size: 0.9rem;">Экономия при выборе аутсорса</div>
+        </div>
+
+        <div class="footnote">
+            ⚠️ Дисклеймер: все расчёты ориентировочные, без НДС.<br>
+            <strong>⭐ ГЛАВНОЕ: K8S есть → ставка ВЫШЕ (DevOps):</strong> Junior 100к/мес, Middle 280к/мес, Senior 350к/мес.<br>
+            <strong>⭐ K8S нет → ставка НИЖЕ (сопровождение):</strong> Junior 80к/мес, Middle 220к/мес, Senior 300к/мес.<br>
+            <strong>Аутсорс:</strong> тарифы: до 10 ВМ = 30 450 ₽, 10–20 = 69 600 ₽, 20–40 = 163 125 ₽, от 40 = 208 800 ₽.<br>
+            <strong>24/7:</strong> штатный → 2 сотрудника; аутсорс → минимальный тариф от 10 ВМ.<br>
+            <strong>Найм:</strong> если сотрудник уже есть, исключаем подбор и адаптацию.
+        </div>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ТАРИФЫ АУТСОРСА
+    // --------------------------------------------------------------
+    function getOutsourceMonthlyPrice(vmCount, support247) {
+        if (support247 && vmCount <= 10) return 69600;
+        if (vmCount <= 10) return 30450;
+        if (vmCount <= 20) return 69600;
+        if (vmCount <= 40) return 163125;
+        return 208800;
+    }
+    
+    function getPackageName(vmCount, support247) {
+        if (support247 && vmCount <= 10) return 'Стандартный (10–20 ВМ) — 69 600 ₽/мес (принудительно, 24/7)';
+        if (vmCount <= 10) return 'Базовый (до 10 ВМ) — 30 450 ₽/мес';
+        if (vmCount <= 20) return 'Стандартный (10–20 ВМ) — 69 600 ₽/мес';
+        if (vmCount <= 40) return 'Расширенный (20–40 ВМ) — 163 125 ₽/мес';
+        return 'Премиум (от 40 ВМ) — 208 800 ₽/мес';
+    }
+    
+    // --------------------------------------------------------------
+    // ДАННЫЕ ДЛЯ ШТАТНОГО
+    // --------------------------------------------------------------
+    const STAFF_MIDDLE = {
+        recruitingMin: 150000,
+        recruitingMax: 300000,
+        adaptationMin: 112500,
+        adaptationMax: 137500,
+        salaryYearMin: 2700000,
+        salaryYearMax: 3300000,
+        equipmentMin: 60000,
+        equipmentMax: 120000,
+        rentFixed: 150000,
+        insuranceRate: 0.3
+    };
+    
+    // Месячные ставки из таблицы
+    // K8S есть → DevOps (ВЫШЕ)
+    // K8S нет → сопровождение (НИЖЕ)
+    const MONTHLY_RATES = {
+        devops: { junior: 100000, middle: 280000, senior: 350000 },      // K8S есть → ВЫШЕ
+        support: { junior: 80000, middle: 220000, senior: 300000 }        // K8S нет → НИЖЕ
+    };
+    
+    function getGradeMultiplier(grade, hasK8s) {
+        // hasK8s = true → DevOps ставки (ВЫШЕ), false → сопровождение (НИЖЕ)
+        const rates = hasK8s ? MONTHLY_RATES.devops : MONTHLY_RATES.support;
+        const middleRate = rates.middle;
+        const gradeRate = rates[grade];
+        return gradeRate / middleRate;
+    }
+    
+    function getStaffCosts(grade, ftePercent, employeeExists, support247, hasK8s) {
+        const multiplier = getGradeMultiplier(grade, hasK8s);
+        
+        const avgRecruitingMid = (STAFF_MIDDLE.recruitingMin + STAFF_MIDDLE.recruitingMax) / 2;
+        const avgAdaptationMid = (STAFF_MIDDLE.adaptationMin + STAFF_MIDDLE.adaptationMax) / 2;
+        const avgSalaryMid = (STAFF_MIDDLE.salaryYearMin + STAFF_MIDDLE.salaryYearMax) / 2;
+        const avgEquipmentMid = (STAFF_MIDDLE.equipmentMin + STAFF_MIDDLE.equipmentMax) / 2;
+        
+        let recruiting = avgRecruitingMid * multiplier;
+        let adaptation = avgAdaptationMid * multiplier;
+        let salaryYear = avgSalaryMid * multiplier;
+        let equipment = avgEquipmentMid * multiplier;
+        let insurance = salaryYear * STAFF_MIDDLE.insuranceRate;
+        let rent = STAFF_MIDDLE.rentFixed;
+        
+        if (employeeExists) {
+            recruiting = 0;
+            adaptation = 0;
+        }
+        
+        const costPerEmployeeFull = recruiting + adaptation + salaryYear + insurance + equipment + rent;
+        
+        let totalCost;
+        let displayRecruit, displayAdapt, displaySalary, displayInsurance, displayEquipment, displayRent;
+        
+        if (support247) {
+            totalCost = costPerEmployeeFull * 2;
+            displayRecruit = recruiting * 2;
+            displayAdapt = adaptation * 2;
+            displaySalary = salaryYear * 2;
+            displayInsurance = insurance * 2;
+            displayEquipment = equipment * 2;
+            displayRent = rent * 2;
+        } else {
+            const employmentFactor = ftePercent / 100;
+            totalCost = costPerEmployeeFull * employmentFactor;
+            displayRecruit = recruiting * employmentFactor;
+            displayAdapt = adaptation * employmentFactor;
+            displaySalary = salaryYear * employmentFactor;
+            displayInsurance = insurance * employmentFactor;
+            displayEquipment = equipment * employmentFactor;
+            displayRent = rent * employmentFactor;
+        }
+        
+        return {
+            recruiting: displayRecruit,
+            adaptation: displayAdapt,
+            salary: displaySalary,
+            insurance: displayInsurance,
+            equipment: displayEquipment,
+            rent: displayRent,
+            total: totalCost
+        };
+    }
+    
+    function getGradeName(grade) {
+        if (grade === 'junior') return 'Junior+';
+        if (grade === 'middle') return 'Middle/Middle+';
+        return 'Senior';
+    }
+    
+    function formatRub(value) {
+        return Math.round(value).toLocaleString('ru-RU') + ' ₽';
+    }
+    
+    function updateComparison() {
+        let ftePercent = parseFloat(document.getElementById('ftePercent').value);
+        if (isNaN(ftePercent)) ftePercent = 100;
+        ftePercent = Math.min(100, Math.max(20, ftePercent));
+        
+        const grade = document.getElementById('gradeSelect').value;
+        let vmCount = parseInt(document.getElementById('vmCount').value);
+        if (isNaN(vmCount)) vmCount = 10;
+        vmCount = Math.max(1, Math.min(200, vmCount));
+        
+        const support247 = document.getElementById('support247').checked;
+        const employeeExists = document.getElementById('employeeExists').checked;
+        const hasK8s = document.getElementById('hasK8s').checked;
+        
+        const gradeName = getGradeName(grade);
+        // ПРАВИЛЬНАЯ ЛОГИКА: hasK8s = true → DevOps (ВЫШЕ), false → сопровождение (НИЖЕ)
+        const rateType = hasK8s ? 'DevOps (выше)' : 'сопровождение (ниже)';
+        document.getElementById('gradeBadgeInhouse').innerText = `${gradeName} — ${rateType}`;
+        
+        const inhouse = getStaffCosts(grade, ftePercent, employeeExists, support247, hasK8s);
+        document.getElementById('inhouseTotal').innerHTML = formatRub(inhouse.total) + ' <small>/ год</small>';
+        document.getElementById('inhouseRecruit').innerHTML = formatRub(inhouse.recruiting);
+        document.getElementById('inhouseSalary').innerHTML = formatRub(inhouse.salary);
+        document.getElementById('inhouseInsurance').innerHTML = formatRub(inhouse.insurance);
+        document.getElementById('inhouseEquipment').innerHTML = formatRub(inhouse.equipment);
+        document.getElementById('inhouseRent').innerHTML = formatRub(inhouse.rent);
+        document.getElementById('inhouseTotalBottom').innerHTML = formatRub(inhouse.total);
+        
+        document.getElementById('inhouse247Note').style.display = support247 ? 'block' : 'none';
+        
+        const k8sNote = document.getElementById('inhouseK8sNote');
+        if (hasK8s) {
+            k8sNote.style.display = 'block';
+            k8sNote.innerHTML = '☸️ K8S есть → ставка ВЫШЕ (DevOps: 100/280/350 тыс. руб/мес)';
+            k8sNote.style.background = '#e3f5ec';
+            k8sNote.style.color = '#1f6e43';
+        } else {
+            k8sNote.style.display = 'block';
+            k8sNote.innerHTML = '☸️ K8S нет → ставка НИЖЕ (сопровождение: 80/220/300 тыс. руб/мес)';
+            k8sNote.style.background = '#fff3e0';
+            k8sNote.style.color = '#b45f06';
+        }
+        
+        const outsourceMonthly = getOutsourceMonthlyPrice(vmCount, support247);
+        const outsourceYearly = outsourceMonthly * 12;
+        
+        document.getElementById('outsourceTotal').innerHTML = formatRub(outsourceYearly) + ' <small>/ год</small>';
+        document.getElementById('packageType').innerHTML = getPackageName(vmCount, support247);
+        document.getElementById('outsourceMonthly').innerHTML = formatRub(outsourceMonthly);
+        document.getElementById('outsourceYearlyBottom').innerHTML = formatRub(outsourceYearly);
+        
+        const outsourceWarning = document.getElementById('outsource247Warning');
+        if (support247) {
+            outsourceWarning.style.display = 'block';
+        } else {
+            outsourceWarning.style.display = 'none';
+        }
+        
+        const delta = inhouse.total - outsourceYearly;
+        const deltaElem = document.getElementById('deltaValue');
+        const commentElem = document.getElementById('deltaComment');
+        
+        if (delta > 0) {
+            deltaElem.innerHTML = `+ ${formatRub(delta)}`;
+            deltaElem.className = 'delta-value positive';
+            commentElem.innerHTML = '✅ Экономия при использовании аутсорса (штатный сотрудник дороже)';
+        } else if (delta < 0) {
+            deltaElem.innerHTML = `- ${formatRub(Math.abs(delta))}`;
+            deltaElem.className = 'delta-value negative';
+            commentElem.innerHTML = '⚠️ Аутсорс дороже штатного сотрудника в текущих параметрах';
+        } else {
+            deltaElem.innerHTML = '0 ₽';
+            deltaElem.className = 'delta-value';
+            commentElem.innerHTML = 'Стоимость штатного и аутсорса сопоставима';
+        }
+    }
+    
+    function bindEvents() {
+        const inputs = ['ftePercent', 'vmCount', 'gradeSelect', 'support247', 'employeeExists', 'hasK8s'];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', updateComparison);
+                el.addEventListener('change', updateComparison);
+            }
+        });
+        updateComparison();
+    }
+    
+    bindEvents();
+</script>
+</body>
+</html>
